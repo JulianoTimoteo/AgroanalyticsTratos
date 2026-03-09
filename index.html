@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgroAnalytics | Gestão Executiva</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/x-icon" href="https://usinapitangueiras.com.br/wp-content/uploads/2020/10/cropped-favicon-180x180.png">
+    <link rel="apple-touch-icon" href="https://usinapitangueiras.com.br/wp-content/uploads/2020/10/cropped-favicon-180x180.png">
+    
+    <!-- Error Handler Inline -->
+    <script>
+        (function() {
+            if (typeof window.ErrorHandlerInstance !== 'undefined') {
+                return;
+            }
+
+            class ErrorHandler {
+                constructor() {
+                    this.container = null;
+                    if (document.readyState === 'loading') {
+                        document.addEventListener('DOMContentLoaded', () => this.init());
+                    } else {
+                        this.init();
+                    }
+                }
+                
+                init() {
+                    let container = document.querySelector('.toast-container');
+                    if (!container) {
+                        container = document.createElement('div');
+                        container.className = 'toast-container';
+                        document.body.appendChild(container);
+                    }
+                    this.container = container;
+                }
+                
+                show({ type = 'info', title, message, duration = 5000 }) {
+                    if (!this.container) {
+                        this.init();
+                        if (!this.container) return null;
+                    }
+                    
+                    const toast = document.createElement('div');
+                    toast.className = `toast ${type}`;
+                    
+                    const icons = {
+                        error: 'fa-circle-exclamation',
+                        success: 'fa-circle-check',
+                        warning: 'fa-triangle-exclamation',
+                        info: 'fa-circle-info'
+                    };
+                    
+                    toast.innerHTML = `
+                        <div class="toast-icon">
+                            <i class="fa-solid ${icons[type] || icons.info}"></i>
+                        </div>
+                        <div class="toast-content">
+                            <div class="toast-title">${title}</div>
+                            <div class="toast-message">${message}</div>
+                        </div>
+                        <button class="toast-close">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    `;
+                    
+                    const closeBtn = toast.querySelector('.toast-close');
+                    closeBtn.addEventListener('click', () => toast.remove());
+                    
+                    this.container.appendChild(toast);
+                    
+                    setTimeout(() => {
+                        if (toast.parentNode) {
+                            toast.style.animation = 'slideIn 0.3s reverse';
+                            setTimeout(() => toast.remove(), 300);
+                        }
+                    }, duration);
+                    
+                    return toast;
+                }
+                
+                showError(message, title = 'Erro') { 
+                    return this.show({ type: 'error', title, message }); 
+                }
+                showSuccess(message, title = 'Sucesso') { 
+                    return this.show({ type: 'success', title, message }); 
+                }
+                showWarning(message, title = 'Atenção') { 
+                    return this.show({ type: 'warning', title, message }); 
+                }
+                showInfo(message, title = 'Informação') { 
+                    return this.show({ type: 'info', title, message }); 
+                }
+            }
+            
+            window.ErrorHandlerInstance = new ErrorHandler();
+            console.log('✅ ErrorHandler inline carregado');
+        })();
+    </script>
+</head>
+<body>
+
+    <!-- Loading Overlay com animação de caminhão -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loader">
+            <div class="truckWrapper">
+                <div class="truckBody">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 198 93" class="trucksvg">
+                        <path stroke-width="3" stroke="#282828" fill="#F83D3D" d="M135 22.5H177.264C178.295 22.5 179.22 23.133 179.594 24.0939L192.33 56.8443C192.442 57.1332 192.5 57.4404 192.5 57.7504V89C192.5 90.3807 191.381 91.5 190 91.5H135C133.619 91.5 132.5 90.3807 132.5 89V25C132.5 23.6193 133.619 22.5 135 22.5Z"></path>
+                        <path stroke-width="3" stroke="#282828" fill="#7D7C7C" d="M146 33.5H181.741C182.779 33.5 183.709 34.1415 184.078 35.112L190.538 52.112C191.16 53.748 189.951 55.5 188.201 55.5H146C144.619 55.5 143.5 54.3807 143.5 53V36C143.5 34.6193 144.619 33.5 146 33.5Z"></path>
+                        <path stroke-width="2" stroke="#282828" fill="#282828" d="M150 65C150 65.39 149.763 65.8656 149.127 66.2893C148.499 66.7083 147.573 67 146.5 67C145.427 67 144.501 66.7083 143.873 66.2893C143.237 65.8656 143 65.39 143 65C143 64.61 143.237 64.1344 143.873 63.7107C144.501 63.2917 145.427 63 146.5 63C147.573 63 148.499 63.2917 149.127 63.7107C149.763 64.1344 150 64.61 150 65Z"></path>
+                        <rect stroke-width="2" stroke="#282828" fill="#FFFCAB" rx="1" height="7" width="5" y="63" x="187"></rect>
+                        <rect stroke-width="2" stroke="#282828" fill="#282828" rx="1" height="11" width="4" y="81" x="193"></rect>
+                        <rect stroke-width="3" stroke="#282828" fill="#DFDFDF" rx="2.5" height="90" width="121" y="1.5" x="6.5"></rect>
+                        <image id="truckLogoImg" href="logo-carroceria.jpg" x="8" y="3" width="117" height="86" preserveAspectRatio="xMidYMid meet" class="truck-logo-img" clip-path="inset(0 round 2px)"></image>
+                        <rect stroke-width="2" stroke="#282828" fill="#DFDFDF" rx="2" height="4" width="6" y="84" x="1"></rect>
+                    </svg>
+                </div>
+                <div class="truckTires">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 30 30" class="tiresvg">
+                        <circle stroke-width="3" stroke="#282828" fill="#282828" r="13.5" cy="15" cx="15"></circle>
+                        <circle fill="#DFDFDF" r="7" cy="15" cx="15"></circle>
+                    </svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 30 30" class="tiresvg">
+                        <circle stroke-width="3" stroke="#282828" fill="#282828" r="13.5" cy="15" cx="15"></circle>
+                        <circle fill="#DFDFDF" r="7" cy="15" cx="15"></circle>
+                    </svg>
+                </div>
+                <div class="road"></div>
+                <svg xml:space="preserve" viewBox="0 0 453.459 453.459" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg" id="Capa_1" version="1.1" fill="#000000" class="lampPost">
+                    <path d="M252.882,0c-37.781,0-68.686,29.953-70.245,67.358h-6.917v8.954c-26.109,2.163-45.463,10.011-45.463,19.366h9.993c-1.65,5.146-2.507,10.54-2.507,16.017c0,28.956,23.558,52.514,52.514,52.514c28.956,0,52.514-23.558,52.514-52.514c0-5.478-0.856-10.872-2.506-16.017h9.992c0-9.354-19.352-17.204-45.463-19.366v-8.954h-6.149C200.189,38.779,223.924,16,252.882,16c29.952,0,54.32,24.368,54.32,54.32c0,28.774-11.078,37.009-25.105,47.437c-17.444,12.968-37.216,27.667-37.216,78.884v113.914h-0.797c-5.068,0-9.174,4.108-9.174,9.177c0,2.844,1.293,5.383,3.321,7.066c-3.432,27.933-26.851,95.744-8.226,115.459v11.202h45.75v-11.202c18.625-19.715-4.794-87.527-8.227-115.459c2.029-1.683,3.322-4.223,3.322-7.066c0-5.068-4.107-9.177-9.176-9.177h-0.795V196.641c0-43.174,14.942-54.283,30.762-66.043c14.793-10.997,31.559-23.461,31.559-60.277C323.202,31.545,291.656,0,252.882,0z M232.77,111.694c0,23.442-19.071,42.514-42.514,42.514c-23.442,0-42.514-19.072-42.514-42.514c0-5.531,1.078-10.957,3.141-16.017h78.747C231.693,100.736,232.77,106.162,232.77,111.694z"></path>
+                </svg>
+            </div>
+        </div>
+        <p class="loading-text">Carregando dados do Google Sheets...</p>
+    </div>
+
+    <!-- ══ GOD CELL — Mobile top header (hidden on desktop) ══ -->
+    <header class="god-cell-header" id="godCellHeader">
+        <div class="god-cell-logo">
+            <i class="fa-solid fa-tractor"></i>
+            AgroAnalytics
+        </div>
+        <div class="god-cell-actions">
+            <button class="god-cell-icon-btn" id="btnThemeMobile" title="Alternar Tema">
+                <i class="fa-solid fa-moon"></i>
+            </button>
+            <label for="fileInput" class="god-cell-icon-btn" title="Upload TPL">
+                <i class="fa-solid fa-upload"></i>
+            </label>
+        </div>
+    </header>
+
+    <div class="dashboard-layout">
+        <aside class="sidebar">
+            <div class="brand"><i class="fa-solid fa-tractor"></i> AgroAnalytics</div>
+            <nav class="nav-menu">
+
+                <button class="nav-item active" data-category="ALL" title="Visão Global">
+                    <i class="fa-solid fa-globe"></i>
+                    <span class="nav-desktop-label">Visão Global</span>
+                    <span class="nav-cell-label">Global</span>
+                </button>
+                <div class="nav-divider"></div>
+
+                <button class="nav-item" data-category="FERTIRRIGACAO" title="Fertirrigação">
+                    <i class="fa-solid fa-water"></i>
+                    <span class="nav-desktop-label">Fertirrigação</span>
+                    <span class="nav-cell-label">Fertirrg.</span>
+                </button>
+                <button class="nav-item" data-category="HERBICIDA" title="Herbicida">
+                    <i class="fa-solid fa-spray-can"></i>
+                    <span class="nav-desktop-label">Herbicida</span>
+                    <span class="nav-cell-label">Herbicida</span>
+                </button>
+                <button class="nav-item" data-category="TRATOS" title="Tratos Culturais">
+                    <i class="fa-solid fa-leaf"></i>
+                    <span class="nav-desktop-label">Tratos Culturais</span>
+                    <span class="nav-cell-label">Tratos</span>
+                </button>
+                <button class="nav-item" data-category="PREPARO" title="Preparo de Solo">
+                    <i class="fa-solid fa-seedling"></i>
+                    <span class="nav-desktop-label">Preparo</span>
+                    <span class="nav-cell-label">Preparo</span>
+                </button>
+                <button class="nav-item" data-category="LINHA_AMARELA" title="Linha Amarela">
+                    <svg class="nav-svg-icon" viewBox="0 0 24 24" fill="currentColor"><path d="M2 17v-2l3-1V8l-3-1V5l8 2v2H8v4h2V9l8 2v3.5l2 .5V17l-2 .5V19h-2v-2H8v2H6v-2l-2-.5V17zm6-8v4h4V9z"/></svg>
+                    <span class="nav-desktop-label">Linha Amarela</span>
+                    <span class="nav-cell-label">L.Amarela</span>
+                </button>
+                <button class="nav-item" data-category="APOIO" title="Apoio">
+                    <i class="fa-solid fa-truck"></i>
+                    <span class="nav-desktop-label">Apoio</span>
+                    <span class="nav-cell-label">Apoio</span>
+                </button>
+                <div class="nav-divider"></div>
+
+                <div class="nav-section-label">Análise Operacional</div>
+
+                <button class="nav-item nav-special" data-category="SEM_APONTAMENTO" title="Sem Apontamento">
+                    <i class="fa-solid fa-triangle-exclamation special-icon-warning"></i>
+                    <span class="nav-desktop-label">Sem Apontamento</span>
+                    <span class="nav-cell-label">S/Apont.</span>
+                </button>
+                <button class="nav-item nav-special" data-category="MOTOR" title="Motor Ligado">
+                    <i class="fa-solid fa-engine special-icon-danger"></i>
+                    <span class="nav-desktop-label">Motor Ligado</span>
+                    <span class="nav-cell-label">Motor</span>
+                </button>
+
+                <button class="nav-item nav-special" data-category="CONFIG_TURNOS" title="Config. Turnos">
+                    <i class="fa-solid fa-sliders special-icon-purple"></i>
+                    <span class="nav-desktop-label">Config. Turnos</span>
+                    <span class="nav-cell-label">Turnos</span>
+                </button>
+                <button class="nav-item nav-special" data-category="CONFIG_ANALYTICS" title="Config. Analytics">
+                    <i class="fa-solid fa-coins icon-amber"></i>
+                    <span class="nav-desktop-label">Config. Analytics</span>
+                    <span class="nav-cell-label">Config</span>
+                </button>
+
+                <div class="nav-section-group">
+                    <div class="nav-section-label">Analytics 4.0</div>
+                </div>
+
+                <button class="nav-item nav-special" data-category="SCORE" title="Score IUP">
+                    <i class="fa-solid fa-star icon-amber"></i>
+                    <span class="nav-desktop-label">Score IUP</span>
+                    <span class="nav-cell-label">IUP</span>
+                </button>
+                <button class="nav-item nav-special" data-category="OEE" title="OEE de Frota">
+                    <i class="fa-solid fa-gauge-high icon-blue"></i>
+                    <span class="nav-desktop-label">OEE de Frota</span>
+                    <span class="nav-cell-label">OEE</span>
+                </button>
+                <button class="nav-item nav-special" data-category="FINANCEIRO" title="Análise Financeira">
+                    <i class="fa-solid fa-circle-dollar-to-slot icon-green"></i>
+                    <span class="nav-desktop-label">Análise Fin.</span>
+                    <span class="nav-cell-label">Financ.</span>
+                </button>
+
+                <div class="nav-section-group">
+                    <div class="nav-section-label">GATEC / Oficina</div>
+                </div>
+
+                <button class="nav-item nav-special" data-category="GATEC" title="Disponibilidade GATEC × Solinftec">
+                    <i class="fa-solid fa-screwdriver-wrench icon-red"></i>
+                    <span class="nav-desktop-label">GATEC × Solinftec</span>
+                    <span class="nav-cell-label">GATEC</span>
+                </button>
+
+            </nav>
+            <div class="theme-switch">
+                <button id="btnTheme" class="btn-theme" title="Alternar entre tema claro e escuro">
+                    <i class="fa-solid fa-moon"></i> Alternar Tema
+                </button>
+                <label for="fileInput" class="upload-btn" title="Fazer upload de arquivo TPL (Solinftec)">
+                    <i class="fa-solid fa-upload"></i> Upload TPL
+                </label>
+                <input type="file" id="fileInput" accept=".csv,.txt,.xlsx,.xls" hidden>
+                <label for="gatecFileInput" class="upload-btn upload-btn-gatec" title="Fazer upload da planilha de Disponibilidade GATEC (.xls)">
+                    <i class="fa-solid fa-screwdriver-wrench icon-red"></i> Upload GATEC
+                </label>
+                <input type="file" id="gatecFileInput" accept=".xls,.xlsx,.csv" hidden>
+            </div>
+        </aside>
+
+        <main class="content">
+            <header class="topbar">
+                <div class="page-title">
+                    <h1 id="pageTitle">Visão Global</h1>
+                    <div class="title-meta">
+                        <span class="last-update" id="lastUpdate">Aguardando dados...</span>
+                        <span class="date-range-badge" id="dataDateRange"></span>
+                    </div>
+                </div>
+
+                <!-- Filtro de Período -->
+                <div class="date-filter-bar">
+                    <span class="date-filter-label"><i class="fa-solid fa-calendar-days"></i> Período:</span>
+                    <div class="date-filter-group">
+                        <button class="date-filter-btn" data-range="today" title="Filtrar por hoje">Hoje</button>
+                        <button class="date-filter-btn" data-range="week" title="Filtrar por últimos 7 dias">Semana</button>
+                        <button class="date-filter-btn" data-range="fortnight" title="Filtrar por últimos 15 dias">Quinzena</button>
+                        <button class="date-filter-btn" data-range="month" title="Filtrar por mês atual">Mês</button>
+                        <button class="date-filter-btn" data-range="3months" title="Filtrar por últimos 3 meses">3 Meses</button>
+                        <button class="date-filter-btn" data-range="custom" title="Selecionar período personalizado"><i class="fa-solid fa-calendar-days"></i> Personalizado</button>
+                        <button class="date-filter-btn active" data-range="all" title="Todos os períodos">Todos</button>
+                    </div>
+                    <span class="active-date-label" id="activeDateLabel">Todo o período</span>
+                </div>
+
+                <!-- Painel de data personalizada (oculto por padrão) -->
+                <div class="custom-date-panel custom-date-panel--hidden" id="customDatePanel">
+                    <div class="custom-date-inner">
+                        <label class="custom-date-lbl"><i class="fa-solid fa-calendar-day"></i> De:</label>
+                        <input type="date" id="customDateStart" class="custom-date-input" title="Data de início do período" aria-label="Data de início">
+                        <label class="custom-date-lbl">Até:</label>
+                        <input type="date" id="customDateEnd" class="custom-date-input" title="Data de fim do período" aria-label="Data de fim">
+                        <button class="custom-date-apply" id="customDateApply"><i class="fa-solid fa-check"></i> Aplicar</button>
+                        <button class="custom-date-cancel" id="customDateCancel" title="Cancelar" aria-label="Cancelar seleção de data"><i class="fa-solid fa-xmark"></i></button>
+                    </div>
+                </div>
+
+                <!-- Filtro de Turno — menu suspenso -->
+                <div class="date-filter-bar turno-filter-bar">
+                    <span class="turno-filter-label"><i class="fa-solid fa-moon"></i> Turno:</span>
+                    <select id="turnoSelect" class="turno-select" title="Selecionar turno de trabalho" aria-label="Filtro de turno">
+                        <option value="0">Todos os turnos</option>
+                    </select>
+                </div>
+            </header>
+
+            <!-- KPIs -->
+            <div id="kpiContainer" class="kpi-grid">
+                <div class="kpi-card border-green">
+                    <div class="kpi-icon kpi-icon-green"><i class="fa-solid fa-circle-check"></i></div>
+                    <div class="kpi-body"><h3>Produtivas</h3><p class="kpi-value" id="kpiProd">0h</p></div>
+                </div>
+                <div class="kpi-card border-orange">
+                    <div class="kpi-icon kpi-icon-orange"><i class="fa-solid fa-clock"></i></div>
+                    <div class="kpi-body"><h3>Improdutivas</h3><p class="kpi-value" id="kpiImprod">0h</p></div>
+                </div>
+                <div class="kpi-card border-red">
+                    <div class="kpi-icon kpi-icon-red"><i class="fa-solid fa-wrench"></i></div>
+                    <div class="kpi-body"><h3>Manutenção</h3><p class="kpi-value" id="kpiManut">0h</p></div>
+                </div>
+                <div class="kpi-card border-blue">
+                    <div class="kpi-icon kpi-icon-blue"><i class="fa-solid fa-cloud-rain"></i></div>
+                    <div class="kpi-body"><h3>Climáticas</h3><p class="kpi-value" id="kpiClim">0h</p></div>
+                </div>
+                <div class="kpi-card border-purple">
+                    <div class="kpi-icon kpi-icon-purple"><i class="fa-solid fa-shield-halved"></i></div>
+                    <div class="kpi-body"><h3>Preventiva</h3><p class="kpi-value" id="kpiPrev">0h</p></div>
+                </div>
+            </div>
+
+            <div id="specialPanel" class="special-panel-hidden"></div>
+
+            <div id="stdPanel" class="std-panel">
+
+                <div class="filter-section filter-section-hidden">
+                    <h3 class="filter-label"><i class="fa-solid fa-filter"></i> Filtrar por Operação Produtiva:</h3>
+                    <div id="operationFilters" class="filter-scroll"></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header">
+                        <h3 id="chartTitle">Performance por Equipamento</h3>
+                        <span class="chart-hint"><i class="fa-regular fa-hand-pointer"></i> Clique em uma barra para filtrar a tabela</span>
+                    </div>
+                    <!-- Aviso quando filtro retorna vazio -->
+                <div id="emptyFilterBanner" class="empty-filter-banner empty-filter-banner--hidden">
+                </div>
+
+                <div class="chart-wrapper" id="chartWrapper">
+                        <canvas id="chartMain"></canvas>
+                    </div>
+                </div>
+
+                <div class="panel table-panel">
+                    <div class="panel-header">
+                        <div class="panel-header-left">
+                            <h3 id="tableTitle">Detalhamento da Frota</h3>
+                            <div class="periodo-info-bar">
+                                <span class="periodo-badge" id="periodoBadge"></span>
+                                <span class="periodo-desc" id="periodoTooltip"></span>
+                            </div>
+                        </div>
+                        <div class="panel-header-right">
+                            <div class="eff-legend-btn" id="btnEffInfo" title="Informações sobre como a eficiência é calculada">
+                                <i class="fa-solid fa-circle-info"></i>
+                                <span>Sobre a Eficiência</span>
+                            </div>
+                            <button id="btnClearEquip" class="btn-clear btn-clear-hidden" title="Limpar filtro de equipamento">
+                                <i class="fa-solid fa-xmark"></i> Limpar filtro
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="effInfoPanel" class="eff-info-panel eff-info-panel-hidden">
+                        <button class="eff-info-close" id="btnEffClose" title="Fechar painel de informações"><i class="fa-solid fa-xmark"></i></button>
+                        <h4><i class="fa-solid fa-calculator"></i> Como a Eficiência é Calculada</h4>
+                        <div class="eff-info-grid">
+                            <div class="eff-info-item">
+                                <div class="eff-info-label">Eficiência Operacional</div>
+                                <div class="eff-info-formula">Hrs Produtivas ÷ Total de Hrs Registradas × 100</div>
+                                <div class="eff-info-desc">Mede quanto das horas <em>efetivamente registradas</em> foram produtivas. Reflete a qualidade da operação.</div>
+                            </div>
+                            <div class="eff-info-item">
+                                <div class="eff-info-label">Eficiência no Turno</div>
+                                <div class="eff-info-formula">Hrs Produtivas ÷ (Dias Trabalhados × Horas por Turno) × 100</div>
+                                <div class="eff-info-desc">Mede o aproveitamento em relação ao <em>tempo disponível nos dias que o equipamento realmente trabalhou</em>. A meta é 100%.</div>
+                            </div>
+                        </div>
+                        <div class="eff-info-note"><i class="fa-solid fa-triangle-exclamation"></i> Dias sem operação (24h com mesmo código) são desconsiderados da meta.</div>
+                    </div>
+
+                    <div class="table-container">
+                        <table class="glass-table" id="tableEquipamentos">
+                            <thead>
+                                <tr>
+                                    <th>Cod</th>
+                                    <th>Equipamento</th>
+                                    <th>Grupo</th>
+                                    <th class="text-right">Hrs Totais</th>
+                                    <th class="text-right prod-col">Produtivas</th>
+                                    <th class="text-right improd-col">Improdutivas</th>
+                                    <th class="text-right manut-col">Manutenção</th>
+                                    <th class="text-right clim-col">Climáticas</th>
+                                    <th class="text-center">Status</th>
+                                    <th>Eficiência <i class="fa-solid fa-circle-info info-icon-small" title="Passe o mouse sobre a eficiência para ver detalhes"></i></th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="10" class="empty-cell">
+                                        <i class="fa-solid fa-upload empty-icon"></i>
+                                        Carregando dados do Google Sheets...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+<script src="config.js"></script>
+<script src="utils.js"></script>              
+<script src="turno-rules.js"></script>        
+<script src="intelligent-processor.js"></script> 
+<script src="data-analyzer.js"></script>    
+<script src="visualizer-charts.js"></script>  
+<script src="app.js"></script>              
+</body>
+</html>
